@@ -1,0 +1,5 @@
+{
+  "name": "notes",
+  "enabled": true,
+  "dependencies": ["auth"]
+}
