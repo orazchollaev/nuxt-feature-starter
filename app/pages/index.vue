@@ -49,7 +49,10 @@ watchEffect(() => {
 ├── stores/       → useBlogStore()
 ├── types/        → import type { Post }
 ├── pages/        → /blog, /blog/:slug
-└── locales/      → t('blog.title')</code></pre>
+├── locales/      → t('blog.title')
+├── middleware/   → "blog-auth"
+├── layouts/      → "blog-default"
+└── feature.json  → enable, disable, dependencies</code></pre>
     </section>
 
     <section>

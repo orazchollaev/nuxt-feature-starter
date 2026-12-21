@@ -1,39 +1,229 @@
 # Nuxt Feature Starter
 
-A Nuxt 4 template organized by **feature** instead of file type. Each feature owns its components, composables, stores, pages, types, and translations — keeping large projects clean and maintainable.
+A Nuxt 4 template organized by **feature** instead of file type. Each feature owns its components, composables, stores, pages, types, translations, middleware and layouts — so a large project stays easy to navigate, and a feature can be added, switched off or deleted as one unit.
 
 → **[Live Demo](https://nuxt-feature-starter.vercel.app)**
 
+## Contents
+
+- [Quick start](#quick-start)
+- [Project structure](#project-structure)
+- [Anatomy of a feature](#anatomy-of-a-feature)
+- [Creating a feature](#creating-a-feature)
+- [Feature manifest](#feature-manifest-featurejson)
+- [Middleware and layouts](#middleware-and-layouts)
+- [Internationalization](#internationalization)
+- [Optional modules: SEO and PWA](#optional-modules-seo-and-pwa)
+- [Theming](#theming)
+- [Code quality](#code-quality)
+- [Scripts](#scripts)
+
 ---
 
-## Structure
-
-All features live under `app/features/`. Each one is a self-contained module with its own folders:
-
-| Folder         | Description                                       |
-| -------------- | ------------------------------------------------- |
-| `components/`  | Vue components, auto-imported with feature prefix |
-| `composables/` | Composables, auto-imported globally               |
-| `stores/`      | Pinia stores, auto-imported globally              |
-| `types/`       | TypeScript types, manual import only              |
-| `pages/`       | File-based routing per feature                    |
-| `locales/`     | i18n translation files, auto-namespaced           |
-
----
-
-## Setup
+## Quick start
 
 ```bash
 pnpm install
-pnpm dev
-pnpm build
+pnpm dev          # http://localhost:1010
 ```
 
-Scaffold a new feature:
+Then scaffold your first feature:
 
 ```bash
-npm run create:feature <name>
+pnpm create:feature blog --all
 ```
+
+and open `/blog`. No imports, route files or config edits are needed — the hooks in [`config/hooks/`](config/hooks) pick the feature up automatically.
+
+---
+
+## Project structure
+
+```
+app/
+├── features/            ← everything domain-specific lives here
+│   └── todo/
+├── components/layout/   ← app-wide components (Header, Footer)
+├── layouts/             ← app-wide layouts
+├── pages/index.vue      ← home page
+└── assets/index.css     ← theme variables
+config/
+├── hooks/               ← the feature-based auto-registration logic
+├── scripts/             ← create-feature generator
+└── modules.ts           ← switches for the optional modules (SEO, PWA)
+i18n/                    ← app-wide translations
+shared/  server/         ← code shared across features / Nitro server
+```
+
+The rule of thumb: code used by **one** feature stays inside it; code used by **several** goes to `app/components`, `app/composables` or `shared/`.
+
+---
+
+## Anatomy of a feature
+
+Every feature is a folder in `app/features/<name>/`. All sub-folders are optional — create only what you need.
+
+| Folder / file  | What goes in                          | How it is registered                                           |
+| -------------- | ------------------------------------- | -------------------------------------------------------------- |
+| `components/`  | Vue components                        | Auto-imported with prefix: `FTodoItem`                         |
+| `composables/` | `useX()` functions                    | Auto-imported globally                                         |
+| `stores/`      | Pinia stores                          | Auto-imported globally                                         |
+| `utils/`       | Plain helper functions                | Auto-imported globally                                         |
+| `types/`       | TypeScript types                      | **Not** auto-imported — import them explicitly                 |
+| `pages/`       | Route pages                           | `pages/index.vue` → `/todo`, `pages/[id].vue` → `/todo/:id`    |
+| `locales/`     | One file per language                 | Namespaced by feature: `t('todo.add')`                         |
+| `middleware/`  | Route middleware                      | Prefixed by feature: `todo-auth`                               |
+| `layouts/`     | Layouts                               | Prefixed by feature: `todo-default`                            |
+| `feature.json` | Manifest: on/off switch, dependencies | Read by every hook, see [below](#feature-manifest-featurejson) |
+
+Components are prefixed with `F` + the feature name, so names never collide between features:
+
+```
+features/todo/components/Item.vue      →  <FTodoItem />
+features/blog/components/Card.vue      →  <FBlogCard />
+features/blog/components/ui/Tag.vue    →  <FBlogUiTag />
+```
+
+---
+
+## Creating a feature
+
+```bash
+pnpm create:feature <name> [flags]
+```
+
+| Flag                | Adds                                |
+| ------------------- | ----------------------------------- |
+| `--with-store`      | Pinia store                         |
+| `--with-i18n`       | `locales/en.ts` and `locales/tr.ts` |
+| `--with-middleware` | `middleware/guard.ts`               |
+| `--with-layout`     | `layouts/default.vue`               |
+| `--no-page`         | Skip `pages/index.vue`              |
+| `--no-component`    | Skip `components/Empty.vue`         |
+| `--all`             | Store, i18n, middleware and layout  |
+
+`<name>` may only contain lowercase letters, numbers and hyphens. A `feature.json`, a type file and a composable are always generated.
+
+Removing a feature is just deleting its folder — or set `"enabled": false` in its manifest to keep the code but ignore it.
+
+---
+
+## Feature manifest (`feature.json`)
+
+An optional file at the root of a feature that tells the build how to treat it:
+
+```json
+{
+  "name": "blog",
+  "enabled": true,
+  "dependencies": ["todo"]
+}
+```
+
+| Field          | Meaning                                                                                                                     |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `name`         | Must equal the folder name — a mismatch stops the build (catches copy/paste mistakes)                                       |
+| `enabled`      | `false` makes every hook skip the feature: no routes, components, stores, locales, middleware or layouts                    |
+| `dependencies` | Other features this one needs. If one is missing or disabled, startup fails with a clear message instead of a runtime error |
+
+**Why it is useful**
+
+- **Feature flags at build time** — ship a branch with an unfinished feature switched off, without deleting code.
+- **Safe removal** — disabling a feature other features rely on is reported immediately.
+- **No manifest, no problem** — a feature without `feature.json` is simply enabled.
+
+Disable features without editing any file, e.g. for a lighter CI build:
+
+```bash
+NUXT_DISABLED_FEATURES=blog,todo pnpm build
+```
+
+Restart the dev server after changing a manifest.
+
+---
+
+## Middleware and layouts
+
+Both are registered with the feature name as a prefix, so two features can each have a `guard` or a `default`.
+
+```
+features/admin/middleware/auth.ts          →  "admin-auth"
+features/admin/middleware/audit.global.ts  →  runs on every route
+features/admin/layouts/default.vue         →  "admin-default"
+```
+
+```vue
+<script setup lang="ts">
+definePageMeta({ middleware: "admin-auth", layout: "admin-default" })
+</script>
+```
+
+A layout must render `<slot />`. A middleware follows the usual Nuxt shape:
+
+```ts
+export default defineNuxtRouteMiddleware((to) => {
+  if (!isLoggedIn()) return navigateTo("/login")
+})
+```
+
+---
+
+## Internationalization
+
+- App-wide strings live in [`i18n/locales/`](i18n/locales) (`layout.*`, `home.*`, `error.*`).
+- Feature strings live in `features/<name>/locales/<lang>.ts` and are namespaced automatically: a file exporting `{ todo: { add: "Add" } }` is read with `t('todo.add')`.
+
+To add a language, add it to `i18n.locales` in [`nuxt.config.ts`](nuxt.config.ts), then create `i18n/locales/<code>.ts` and `<code>.ts` files in each feature's `locales/` folder.
+
+---
+
+## Optional modules: SEO and PWA
+
+Both are installed but **off by default**. Switch them on in [`config/modules.ts`](config/modules.ts) and restart the dev server:
+
+| Flag          | Module           | Adds                                                    |
+| ------------- | ---------------- | ------------------------------------------------------- |
+| `seo.enabled` | `@nuxtjs/seo`    | `sitemap.xml`, `robots.txt`, canonical URLs, schema.org |
+| `pwa.enabled` | `@vite-pwa/nuxt` | Web manifest, service worker, installable offline app   |
+
+Before enabling:
+
+- **SEO** — set `seo.site.url` to your production URL. The module moves your `public/robots.txt` to `public/_robots.txt` (the rules are kept). Open Graph images are off until you install a renderer: `npx nuxt-og-image enable takumi`.
+- **PWA** — the icons in `public/pwa-192x192.png` and `pwa-512x512.png` are placeholders; replace them with your own. The service worker is disabled in dev and built only by `pnpm build`.
+
+Not planning to use one? Remove its package (`pnpm remove @nuxtjs/seo`) and its block in `config/modules.ts`.
+
+---
+
+## Theming
+
+All colors, the radius and the fonts are CSS variables in [`app/assets/index.css`](app/assets/index.css). Change `--accent` to re-color the whole app; the dark theme overrides the same variables under `.dark`. The color mode (light / dark) is handled by `@nuxtjs/color-mode` and toggled in the header.
+
+---
+
+## Code quality
+
+| Tool                    | Role                                                                                                                                |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| **oxlint**              | Fast first pass over JS/TS (rules in [`.oxlintrc.json`](.oxlintrc.json))                                                            |
+| **ESLint**              | Vue and Nuxt rules; rules oxlint already covers are switched off, so nothing is reported twice                                      |
+| **Prettier**            | Formatting                                                                                                                          |
+| **Husky + lint-staged** | On commit: oxlint → ESLint → Prettier on the staged files                                                                           |
+| **commitlint**          | Commit messages must follow [Conventional Commits](https://www.conventionalcommits.org): `feat: …`, `fix: …`, `docs: …`, `chore: …` |
+
+---
+
+## Scripts
+
+| Command                        | Description                  |
+| ------------------------------ | ---------------------------- |
+| `pnpm dev`                     | Dev server on port 1010      |
+| `pnpm build`                   | Production build             |
+| `pnpm preview`                 | Preview the production build |
+| `pnpm generate`                | Static site generation       |
+| `pnpm create:feature <name>`   | Scaffold a feature           |
+| `pnpm lint` / `lint:fix`       | oxlint + ESLint              |
+| `pnpm format` / `format:check` | Prettier                     |
 
 ---
 
