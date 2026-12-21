@@ -1,40 +1,14 @@
 <script setup lang="ts">
 const { t } = useI18n()
 
-interface Feature {
-  icon: string
-  titleKey: string
-  descKey: string
-}
-
-const features: Feature[] = [
-  {
-    icon: "📦",
-    titleKey: "home.features.featureBased.title",
-    descKey: "home.features.featureBased.desc",
-  },
-  {
-    icon: "🧩",
-    titleKey: "home.features.componentPrefix.title",
-    descKey: "home.features.componentPrefix.desc",
-  },
-  {
-    icon: "🔥",
-    titleKey: "home.features.hotReload.title",
-    descKey: "home.features.hotReload.desc",
-  },
-  { icon: "🚀", titleKey: "home.features.typeSafe.title", descKey: "home.features.typeSafe.desc" },
-  {
-    icon: "📍",
-    titleKey: "home.features.autoRouting.title",
-    descKey: "home.features.autoRouting.desc",
-  },
-  {
-    icon: "⚡",
-    titleKey: "home.features.autoImports.title",
-    descKey: "home.features.autoImports.desc",
-  },
-  { icon: "🌍", titleKey: "home.features.i18n.title", descKey: "home.features.i18n.desc" },
+const features = [
+  { icon: "ph:folders", key: "featureBased" },
+  { icon: "ph:puzzle-piece", key: "componentPrefix" },
+  { icon: "ph:lightning", key: "hotReload" },
+  { icon: "ph:shield-check", key: "typeSafe" },
+  { icon: "ph:signpost", key: "autoRouting" },
+  { icon: "ph:package", key: "autoImports" },
+  { icon: "ph:translate", key: "i18n" },
 ]
 
 watchEffect(() => {
@@ -46,343 +20,123 @@ watchEffect(() => {
 </script>
 
 <template>
-  <div class="doc-page">
-    <!-- HERO PANEL -->
-    <div class="comic-panel hero-panel">
-      <div class="panel-dots" />
-      <span class="badge">template</span>
+  <div class="page">
+    <section class="hero">
       <h1>{{ $t("home.hero.title") }}</h1>
-      <p class="subtitle">{{ $t("home.hero.subtitle") }}</p>
-      <div class="action-burst">★</div>
-    </div>
+      <p>{{ $t("home.hero.subtitle") }}</p>
+      <code class="cmd">npm run create:feature blog</code>
+    </section>
 
-    <!-- STRUCTURE PANEL -->
-    <div class="comic-panel">
-      <div class="panel-label">{{ $t("home.structure.title") }}</div>
-      <p class="panel-body">{{ $t("home.structure.desc") }}</p>
-      <pre class="comic-pre"><code><span class="hl">app/features/blog/</span>
-  ├── <span class="hl">components/</span>   <span class="dim">→ &lt;FBlogCard /&gt;</span>
-  ├── <span class="hl">composables/</span>  <span class="dim">→ useBlog()</span>
-  ├── <span class="hl">stores/</span>       <span class="dim">→ useBlogStore()</span>
-  ├── <span class="hl">types/</span>        <span class="dim">→ import type { Post }</span>
-  ├── <span class="hl">pages/</span>        <span class="dim">→ /blog, /blog/create, /blog/:slug</span>
-  └── <span class="hl">locales/</span>      <span class="dim">→ t('blog.title')</span></code></pre>
-    </div>
-
-    <!-- FEATURES PANEL -->
-    <div class="comic-panel">
-      <div class="panel-label">{{ $t("home.features.title") }}</div>
-      <div class="feature-grid">
-        <div v-for="feature in features" :key="feature.titleKey" class="feature-card">
-          <span class="f-icon">{{ feature.icon }}</span>
+    <section>
+      <h2>{{ $t("home.features.title") }}</h2>
+      <ul class="features">
+        <li v-for="f in features" :key="f.key">
+          <Icon :name="f.icon" size="20" class="icon" />
           <div>
-            <p class="f-title">{{ $t(feature.titleKey) }}</p>
-            <p class="f-desc">{{ $t(feature.descKey) }}</p>
+            <strong>{{ $t(`home.features.${f.key}.title`) }}</strong>
+            <span>{{ $t(`home.features.${f.key}.desc`) }}</span>
           </div>
-        </div>
-      </div>
-    </div>
+        </li>
+      </ul>
+    </section>
 
-    <!-- USAGE PANEL -->
-    <div class="comic-panel">
-      <div class="panel-label">{{ $t("home.usage.title") }}</div>
+    <section>
+      <h2>{{ $t("home.structure.title") }}</h2>
+      <p class="muted">{{ $t("home.structure.desc") }}</p>
+      <pre><code>app/features/blog/
+├── components/   → &lt;FBlogCard /&gt;
+├── composables/  → useBlog()
+├── stores/       → useBlogStore()
+├── types/        → import type { Post }
+├── pages/        → /blog, /blog/:slug
+└── locales/      → t('blog.title')</code></pre>
+    </section>
 
-      <p class="usage-label">{{ $t("home.usage.components") }}</p>
-      <pre
-        class="comic-pre"
-      ><code><span class="hl">&lt;FTodoItem</span> :todo="todo" <span class="hl">/&gt;</span></code></pre>
-
-      <p class="usage-label">{{ $t("home.usage.composables") }}</p>
-      <pre
-        class="comic-pre"
-      ><code><span class="hl">const</span> store = <span class="hl">useTodoStore()</span>
-<span class="hl">const</span> { todos } = <span class="hl">useTodo()</span></code></pre>
-
-      <p class="usage-label">{{ $t("home.usage.i18n") }}</p>
-      <pre
-        class="comic-pre"
-      ><code><span class="hl">t(</span><span class="dim">'todo.add'</span><span class="hl">)</span></code></pre>
-
-      <p class="usage-label">{{ $t("home.usage.types") }}</p>
-      <pre
-        class="comic-pre"
-      ><code><span class="hl">import type</span> { Todo } <span class="hl">from</span> <span class="dim">'~/features/todo/types/todo.types'</span></code></pre>
-    </div>
-
-    <!-- QUICK START PANEL -->
-    <div class="comic-panel quickstart-panel">
-      <div class="panel-label">{{ $t("home.quickStart.title") }}</div>
-      <div class="cmd-block">
-        <code>npm run create:feature blog</code>
-      </div>
-      <p class="hint">{{ $t("home.quickStart.hint") }}</p>
-      <div class="pow-burst">POW!</div>
-    </div>
+    <section>
+      <h2>{{ $t("todo.appName") }}</h2>
+      <p class="muted">{{ $t("home.quickStart.hint") }}</p>
+      <FTodoBoard />
+    </section>
   </div>
 </template>
 
 <style scoped>
-.doc-page {
-  max-width: 900px;
-  margin: 0 auto;
-  padding: 2.5rem 2rem;
+.page {
+  padding: 3rem 0 1rem;
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
-}
-
-/* ── Comic panel base ── */
-.comic-panel {
-  background: var(--panel-bg);
-  border: 3px solid var(--ink);
-  border-radius: 4px;
-  padding: 1.75rem 2rem;
-  box-shadow: 6px 6px 0 var(--ink);
-  position: relative;
-  overflow: hidden;
-}
-
-/* halftone dots overlay on hero */
-.panel-dots::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image: radial-gradient(circle, var(--text-dim) 1.5px, transparent 1.5px);
-  background-size: 14px 14px;
-  opacity: 0.18;
-  pointer-events: none;
-}
-
-/* ── Hero panel ── */
-.hero-panel {
-  background: var(--bg-card);
-  border-width: 4px;
-  box-shadow: 8px 8px 0 var(--ink);
-}
-
-.badge {
-  display: inline-block;
-  font-family: var(--font-body);
-  font-weight: 700;
-  font-size: 12px;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  padding: 3px 14px;
-  border: 3px solid var(--accent);
-  border-radius: 3px;
-  background: transparent;
-  color: var(--accent);
-  box-shadow: 2px 2px 0 var(--accent);
-  margin-bottom: 1rem;
+  gap: 3rem;
 }
 
 h1 {
-  font-family: var(--font-bang);
-  font-size: clamp(2rem, 6vw, 3.5rem);
-  font-weight: 400;
-  line-height: 1.1;
-  letter-spacing: 1px;
-  margin-bottom: 0.875rem;
-  color: var(--accent);
-  text-shadow: 2px 2px 0 var(--ink);
+  font-size: clamp(1.75rem, 5vw, 2.5rem);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  margin-bottom: 0.75rem;
 }
 
-.subtitle {
-  font-size: clamp(14px, 2vw, 16px);
+h2 {
+  font-size: 1.1rem;
+  margin-bottom: 0.75rem;
+}
+
+.hero p,
+.muted {
   color: var(--text-muted);
-  line-height: 1.7;
-  max-width: 560px;
-  font-family: var(--font-body);
 }
 
-/* burst sticker */
-.action-burst {
-  position: absolute;
-  top: 1.25rem;
-  right: 1.5rem;
-  font-size: 2.5rem;
-  color: var(--yellow);
-  text-shadow: 2px 2px 0 var(--ink);
-  animation: spin-slow 8s linear infinite;
-  pointer-events: none;
-}
-
-.pow-burst {
-  position: absolute;
-  bottom: 1rem;
-  right: 1.5rem;
-  font-family: var(--font-bang);
-  font-size: 2rem;
-  letter-spacing: 2px;
-  color: var(--accent2);
-  text-shadow: 2px 2px 0 var(--ink);
-  transform: rotate(-8deg);
-  pointer-events: none;
-}
-
-@keyframes spin-slow {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-/* ── Section labels ── */
-.panel-label {
-  font-family: var(--font-body);
-  font-weight: 700;
-  font-size: 12px;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  color: var(--accent);
-  border-left: 4px solid var(--accent);
-  padding-left: 10px;
+.muted {
   margin-bottom: 1rem;
 }
 
-.panel-body {
-  font-size: 15px;
-  color: var(--text-muted);
-  line-height: 1.7;
-  margin-bottom: 1rem;
-  font-family: var(--font-body);
-}
-
-/* ── Code blocks ── */
-.comic-pre {
-  background: var(--bg-surface);
-  border: 3px solid var(--ink);
-  border-radius: 4px;
-  padding: 1.1rem 1.4rem;
-  font-size: 13.5px;
-  line-height: 1.9;
-  overflow-x: auto;
-  margin: 0.5rem 0 1rem;
-  box-shadow: 4px 4px 0 var(--ink);
-}
-
-.comic-pre code {
-  font-family: "SF Mono", "Fira Code", monospace;
-  background: none;
-  color: var(--text-muted);
-}
-
-.hl {
+.cmd {
+  display: inline-block;
+  margin-top: 1.25rem;
+  padding: 0.5rem 0.9rem;
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  background: var(--accent-soft);
   color: var(--accent);
-}
-.dim {
-  color: var(--text-dim);
+  border-radius: 8px;
 }
 
-/* ── Feature grid ── */
-.feature-grid {
+.features {
+  list-style: none;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-  gap: 10px;
-  margin: 0.75rem 0;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1rem 1.5rem;
 }
 
-.feature-card {
+.features li {
   display: flex;
+  gap: 0.75rem;
   align-items: flex-start;
-  gap: 12px;
-  padding: 14px 16px;
-  background: var(--bg-surface);
-  border: 3px solid var(--ink);
-  border-radius: 4px;
-  box-shadow: 3px 3px 0 var(--ink);
-  transition: all 0.1s;
 }
 
-.feature-card:hover {
-  transform: translate(-2px, -2px);
-  box-shadow: 5px 5px 0 var(--ink);
-  border-color: var(--accent);
-}
-
-.f-icon {
-  font-size: 22px;
-  flex-shrink: 0;
-  margin-top: 2px;
-}
-
-.f-title {
-  font-family: var(--font-body);
-  font-weight: 700;
-  font-size: 15px;
-  color: var(--text-sub);
-  margin-bottom: 4px;
-}
-
-.f-desc {
-  font-size: 13px;
-  color: var(--text-muted);
-  line-height: 1.55;
-  font-family: var(--font-body);
-}
-
-/* ── Usage ── */
-.usage-label {
-  font-family: var(--font-body);
-  font-weight: 700;
-  font-size: 12px;
-  letter-spacing: 0.5px;
-  color: var(--text-dim);
-  margin: 1.1rem 0 0.3rem;
-  text-transform: uppercase;
-}
-
-/* ── Quick start ── */
-.quickstart-panel {
-  background: var(--bg-card);
-}
-
-.cmd-block {
-  display: inline-flex;
-  align-items: center;
-  background: var(--bg-surface);
-  border: 3px solid var(--ink);
-  border-radius: 4px;
-  padding: 0.75rem 1.25rem;
-  margin: 0.6rem 0;
-  box-shadow: 4px 4px 0 var(--ink);
-}
-
-.cmd-block code {
-  font-family: "SF Mono", "Fira Code", monospace;
-  font-size: 15px;
+.features .icon {
+  margin-top: 3px;
   color: var(--accent);
+  flex-shrink: 0;
 }
 
-.hint {
-  font-size: 14px;
-  color: var(--text-dim);
-  margin-top: 0.6rem;
-  line-height: 1.65;
-  font-family: var(--font-body);
+.features strong,
+.features span {
+  display: block;
 }
 
-/* ── Mobile ── */
-@media (max-width: 640px) {
-  .doc-page {
-    padding: 1.5rem 1rem;
-    gap: 1rem;
-  }
-  .feature-grid {
-    grid-template-columns: 1fr;
-  }
-  .comic-pre {
-    font-size: 12px;
-    padding: 0.875rem 1rem;
-  }
-  .cmd-block {
-    width: 100%;
-    justify-content: center;
-  }
-  .action-burst {
-    display: none;
-  }
+.features span {
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+
+pre {
+  padding: 1rem 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  line-height: 1.8;
 }
 </style>

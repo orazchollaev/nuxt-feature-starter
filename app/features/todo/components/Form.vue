@@ -17,67 +17,44 @@ const handleSubmit = () => {
 <template>
   <form class="todo-form" @submit.prevent="handleSubmit">
     <input v-model="title" type="text" :placeholder="$t('todo.inputPlaceholder')" class="input" />
-    <button type="submit" class="submit-btn">
-      {{ $t("todo.add") }}
-    </button>
+    <button type="submit" class="submit-btn">{{ $t("todo.add") }}</button>
   </form>
 </template>
 
 <style scoped>
 .todo-form {
   display: flex;
-  gap: 0.625rem;
-  margin-bottom: 1.25rem;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
 }
 
 .input {
   flex: 1;
-  padding: 0.7rem 1rem;
-  background: var(--bg-surface);
-  border: 3px solid var(--ink);
-  border-radius: 4px;
-  font-size: 0.95rem;
-  font-family: var(--font-body);
-  color: var(--text-sub);
-  box-shadow: 3px 3px 0 var(--ink);
-  transition: all 0.1s;
+  padding: 0.6rem 0.875rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
 }
 
 .input::placeholder {
-  color: var(--text-dim);
-  font-family: var(--font-body);
+  color: var(--text-muted);
 }
 
 .input:focus {
   outline: none;
   border-color: var(--accent);
-  box-shadow: 4px 4px 0 var(--accent);
-  transform: translate(-1px, -1px);
 }
 
 .submit-btn {
-  padding: 0.7rem 1.5rem;
+  padding: 0.6rem 1.1rem;
   background: var(--accent);
   color: var(--accent-text);
-  border: 3px solid var(--ink);
-  border-radius: 4px;
-  font-family: var(--font-body);
-  font-weight: 700;
-  font-size: 0.95rem;
-  letter-spacing: 0.5px;
-  cursor: pointer;
-  box-shadow: 4px 4px 0 var(--ink);
-  transition: all 0.1s;
-  text-transform: uppercase;
+  border: none;
+  border-radius: var(--radius);
+  font-weight: 500;
 }
 
 .submit-btn:hover {
-  transform: translate(-2px, -2px);
-  box-shadow: 6px 6px 0 var(--ink);
-}
-
-.submit-btn:active {
-  transform: translate(1px, 1px);
-  box-shadow: 1px 1px 0 var(--ink);
+  opacity: 0.9;
 }
 </style>

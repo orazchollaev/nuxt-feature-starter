@@ -29,6 +29,6 @@ defineEmits<Emits>()
 .todo-list {
   display: flex;
   flex-direction: column;
-  gap: 0.6rem;
+  gap: 0.5rem;
 }
 </style>

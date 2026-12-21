@@ -60,10 +60,6 @@ export default defineI18nLocale(() => ({
   },
 
   layout: {
-    nav: {
-      home: "Accueil",
-      todo: "Tâches",
-    },
     footer: {
       builtWith: "Développé avec",
       architecture: "Architecture basée sur les fonctionnalités",
