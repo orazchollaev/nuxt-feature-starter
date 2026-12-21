@@ -1,0 +1,6 @@
+{
+  "name": "auth",
+  "enabled": true,
+  "dependencies": [],
+  "routePrefix": "/"
+}
