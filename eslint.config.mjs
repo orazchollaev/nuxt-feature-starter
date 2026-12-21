@@ -1,5 +1,6 @@
 import withNuxt from "./.nuxt/eslint.config.mjs"
 import oxlint from "eslint-plugin-oxlint"
+import featureBoundaries from "./config/eslint/feature-boundaries.mjs"
 
 export default withNuxt({
   rules: {
@@ -56,6 +57,13 @@ export default withNuxt({
     ],
   },
 }).append(
+  {
+    // Features are imported only through their public index.ts.
+    files: ["app/**/*.{js,ts,vue}"],
+    plugins: { features: featureBoundaries },
+    rules: { "features/boundaries": "error" },
+  },
+
   // Last on purpose: switches off every ESLint rule that oxlint already runs
   // (see .oxlintrc.json), so nothing is reported twice.
   ...oxlint.buildFromOxlintConfigFile("./.oxlintrc.json")

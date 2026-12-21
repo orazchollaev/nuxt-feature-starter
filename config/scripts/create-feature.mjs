@@ -75,6 +75,15 @@ const files = {}
 files["feature.json"] =
   `${JSON.stringify({ name: featureName, enabled: true, dependencies: [] }, null, 2)}\n`
 
+// ── Public API (always) ─────────────────────────────────────────────────────
+files["index.ts"] = `// Public API of the "${featureName}" feature.
+// Other features and app/ code may import ONLY from here (enforced by ESLint):
+//   import type { ${C} } from '~/features/${featureName}'
+// Composables, stores and components are auto-imported, so only list what must
+// be imported explicitly: types, constants, …
+export type { ${C} } from './types';
+`
+
 // ── Types (always) ──────────────────────────────────────────────────────────
 files["types/index.ts"] = `// ${C} — Types
 // Import explicitly: import type { ${C} } from '~/features/${featureName}/types'
@@ -212,15 +221,15 @@ export default {
 
 // ── Page (--no-page to skip) ─────────────────────────────────────────────────
 if (flags.withPage) {
-  const storeImport = flags.withStore ? `\nconst store = use${C}Store();` : ""
+  const storeImport = flags.withStore
+    ? `\n// Pinia store, auto-imported: const store = use${C}Store();`
+    : ""
 
   const i18nSetup = flags.withI18n ? `\nconst { t } = useI18n();` : ""
 
   const titleLine = flags.withI18n ? `t('${featureName}.name')` : `'${C}'`
 
   files["pages/index.vue"] = `<script setup lang="ts">
-import type { ${C} } from '~/features/${featureName}/types';
-
 const { items, loading, error, fetchItems } = use${C}();${storeImport}${i18nSetup}
 
 onMounted(() => fetchItems());
@@ -302,7 +311,7 @@ try {
   if (flags.withLayout) console.info(`  layout: '${featureName}-default'`)
 
   console.info("\nExplicit import required:")
-  console.info(`  import type { ${C} } from '~/features/${featureName}/types'`)
+  console.info(`  import type { ${C} } from '~/features/${featureName}'  (public API: index.ts)`)
   console.info("")
 } catch (err) {
   console.error("Error occurred:", err.message)

@@ -9,6 +9,7 @@ A Nuxt 4 template organized by **feature** instead of file type. Each feature ow
 - [Quick start](#quick-start)
 - [Project structure](#project-structure)
 - [Anatomy of a feature](#anatomy-of-a-feature)
+- [Feature boundaries](#feature-boundaries)
 - [Creating a feature](#creating-a-feature)
 - [Feature manifest](#feature-manifest-featurejson)
 - [Middleware and layouts](#middleware-and-layouts)
@@ -63,18 +64,19 @@ The rule of thumb: code used by **one** feature stays inside it; code used by **
 
 Every feature is a folder in `app/features/<name>/`. All sub-folders are optional — create only what you need.
 
-| Folder / file  | What goes in                          | How it is registered                                           |
-| -------------- | ------------------------------------- | -------------------------------------------------------------- |
-| `components/`  | Vue components                        | Auto-imported with prefix: `FTodoItem`                         |
-| `composables/` | `useX()` functions                    | Auto-imported globally                                         |
-| `stores/`      | Pinia stores                          | Auto-imported globally                                         |
-| `utils/`       | Plain helper functions                | Auto-imported globally                                         |
-| `types/`       | TypeScript types                      | **Not** auto-imported — import them explicitly                 |
-| `pages/`       | Route pages                           | `pages/index.vue` → `/todo`, `pages/[id].vue` → `/todo/:id`    |
-| `locales/`     | One file per language                 | Namespaced by feature: `t('todo.add')`                         |
-| `middleware/`  | Route middleware                      | Prefixed by feature: `todo-auth`                               |
-| `layouts/`     | Layouts                               | Prefixed by feature: `todo-default`                            |
-| `feature.json` | Manifest: on/off switch, dependencies | Read by every hook, see [below](#feature-manifest-featurejson) |
+| Folder / file  | What goes in                          | How it is registered                                                             |
+| -------------- | ------------------------------------- | -------------------------------------------------------------------------------- |
+| `components/`  | Vue components                        | Auto-imported with prefix: `FTodoItem`                                           |
+| `composables/` | `useX()` functions                    | Auto-imported globally                                                           |
+| `stores/`      | Pinia stores                          | Auto-imported globally                                                           |
+| `utils/`       | Plain helper functions                | Auto-imported globally                                                           |
+| `types/`       | TypeScript types                      | **Not** auto-imported — import them explicitly                                   |
+| `pages/`       | Route pages                           | `pages/index.vue` → `/todo`, `pages/[id].vue` → `/todo/:id`                      |
+| `locales/`     | One file per language                 | Namespaced by feature: `t('todo.add')`                                           |
+| `middleware/`  | Route middleware                      | Prefixed by feature: `todo-auth`                                                 |
+| `layouts/`     | Layouts                               | Prefixed by feature: `todo-default`                                              |
+| `index.ts`     | The feature's public API              | The only file other code may import from — see [boundaries](#feature-boundaries) |
+| `feature.json` | Manifest: on/off switch, dependencies | Read by every hook, see [below](#feature-manifest-featurejson)                   |
 
 Components are prefixed with `F` + the feature name, so names never collide between features:
 
@@ -83,6 +85,29 @@ features/todo/components/Item.vue      →  <FTodoItem />
 features/blog/components/Card.vue      →  <FBlogCard />
 features/blog/components/ui/Tag.vue    →  <FBlogUiTag />
 ```
+
+---
+
+## Feature boundaries
+
+A feature is imported **only through its `index.ts`**. This is enforced by an ESLint rule ([`config/eslint/feature-boundaries.mjs`](config/eslint/feature-boundaries.mjs)), so features cannot quietly grow into each other:
+
+```ts
+// app/features/blog/index.ts — what `blog` offers to the rest of the app
+export type { Post } from "./types/post.type"
+```
+
+```ts
+import type { Post } from "~/features/blog" // ✓ public API
+import type { Post } from "~/features/blog/types/post.type" // ✗ reaches into blog
+import { slugify } from "../blog/utils/slugify" // ✗ same, via a relative path
+```
+
+- Files **inside** a feature may import each other freely.
+- Files **outside** — other features, `app/pages`, `app/components`, layouts — must go through the feature root.
+- Composables, stores and components are auto-imported globally and are not affected, so `index.ts` only needs to list what is imported explicitly: types, constants and similar.
+
+If a feature genuinely needs something from another one, export it from that feature's `index.ts`, and declare the relation in `feature.json` → `dependencies`.
 
 ---
 
@@ -102,7 +127,7 @@ pnpm create:feature <name> [flags]
 | `--no-component`    | Skip `components/Empty.vue`         |
 | `--all`             | Store, i18n, middleware and layout  |
 
-`<name>` may only contain lowercase letters, numbers and hyphens. A `feature.json`, a type file and a composable are always generated.
+`<name>` may only contain lowercase letters, numbers and hyphens. A `feature.json`, an `index.ts`, a type file and a composable are always generated.
 
 Removing a feature is just deleting its folder — or set `"enabled": false` in its manifest to keep the code but ignore it.
 
@@ -203,13 +228,13 @@ All colors, the radius and the fonts are CSS variables in [`app/assets/index.css
 
 ## Code quality
 
-| Tool                    | Role                                                                                                                                |
-| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| **oxlint**              | Fast first pass over JS/TS (rules in [`.oxlintrc.json`](.oxlintrc.json))                                                            |
-| **ESLint**              | Vue and Nuxt rules; rules oxlint already covers are switched off, so nothing is reported twice                                      |
-| **Prettier**            | Formatting                                                                                                                          |
-| **Husky + lint-staged** | On commit: oxlint → ESLint → Prettier on the staged files                                                                           |
-| **commitlint**          | Commit messages must follow [Conventional Commits](https://www.conventionalcommits.org): `feat: …`, `fix: …`, `docs: …`, `chore: …` |
+| Tool                    | Role                                                                                                                                                  |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **oxlint**              | Fast first pass over JS/TS (rules in [`.oxlintrc.json`](.oxlintrc.json))                                                                              |
+| **ESLint**              | Vue and Nuxt rules, plus the [feature boundary rule](#feature-boundaries); rules oxlint already covers are switched off, so nothing is reported twice |
+| **Prettier**            | Formatting                                                                                                                                            |
+| **Husky + lint-staged** | On commit: oxlint → ESLint → Prettier on the staged files                                                                                             |
+| **commitlint**          | Commit messages must follow [Conventional Commits](https://www.conventionalcommits.org): `feat: …`, `fix: …`, `docs: …`, `chore: …`                   |
 
 ---
 
