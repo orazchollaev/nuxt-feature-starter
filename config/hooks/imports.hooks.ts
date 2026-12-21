@@ -1,7 +1,8 @@
 import { resolve } from "pathe"
-import { readdirSync, existsSync, statSync } from "node:fs"
+import { existsSync } from "node:fs"
 import { addImportsDir } from "@nuxt/kit"
 import type { Nuxt } from "nuxt/schema"
+import { getEnabledFeatures } from "./features.hooks"
 
 const FEATURES_DIR = "./app/features"
 
@@ -10,12 +11,7 @@ const FEATURES_DIR = "./app/features"
 // ---------------------------------------------------------------------------
 
 function getFeatureDirs(featuresDir: string): string[] {
-  if (!existsSync(featuresDir)) return []
-  try {
-    return readdirSync(featuresDir).filter((f) => statSync(resolve(featuresDir, f)).isDirectory())
-  } catch {
-    return []
-  }
+  return getEnabledFeatures(featuresDir)
 }
 
 // ---------------------------------------------------------------------------
@@ -103,6 +99,9 @@ export function setupFeatureImports(nuxt: Nuxt): void {
     if (event !== "addDir") return
     const absolutePath = resolve(nuxt.options.rootDir, relativePath)
     if (!absolutePath.startsWith(featuresDir)) return
+
+    const feature = absolutePath.slice(featuresDir.length).split(/[\\/]/).filter(Boolean)[0]
+    if (!feature || !getFeatureDirs(featuresDir).includes(feature)) return
 
     const isLayerDir = layers.some((l) => absolutePath.endsWith(`/${l}`))
     if (!isLayerDir) return

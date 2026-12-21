@@ -15,6 +15,8 @@ const featureName = args.find((a) => !a.startsWith("--"))
 const flags = {
   withStore: args.includes("--with-store"),
   withI18n: args.includes("--with-i18n"),
+  withMiddleware: args.includes("--with-middleware"),
+  withLayout: args.includes("--with-layout"),
   withPage: !args.includes("--no-page"),
   withComponent: !args.includes("--no-component"),
   all: args.includes("--all"),
@@ -24,6 +26,8 @@ const flags = {
 if (flags.all) {
   flags.withStore = true
   flags.withI18n = true
+  flags.withMiddleware = true
+  flags.withLayout = true
 }
 
 if (!featureName) {
@@ -32,6 +36,8 @@ if (!featureName) {
   console.error("Flags:")
   console.error("  --with-store      Include Pinia store")
   console.error("  --with-i18n       Include locale files (tr / en)")
+  console.error("  --with-middleware Include route middleware")
+  console.error("  --with-layout     Include a feature layout")
   console.error("  --no-page         Skip pages/index.vue")
   console.error("  --no-component    Skip components/Empty.vue")
   console.error("  --all             Enable all optional flags")
@@ -64,6 +70,10 @@ const C = capitalize(featureName) // e.g. "TodoItem"
 // ---------------------------------------------------------------------------
 
 const files = {}
+
+// ── Manifest (always) ───────────────────────────────────────────────────────
+files["feature.json"] =
+  `${JSON.stringify({ name: featureName, enabled: true, dependencies: [] }, null, 2)}\n`
 
 // ── Types (always) ──────────────────────────────────────────────────────────
 files["types/index.ts"] = `// ${C} — Types
@@ -129,6 +139,32 @@ export const use${C}Store = defineStore('${featureName}', () => {
 
   return { items, loading, error, fetchItems };
 });
+`
+}
+
+// ── Middleware (--with-middleware) ──────────────────────────────────────────
+if (flags.withMiddleware) {
+  files["middleware/guard.ts"] = `// Registered as "${featureName}-guard".
+// Use it on a page: definePageMeta({ middleware: '${featureName}-guard' })
+// Name the file guard.global.ts to run it on every route instead.
+export default defineNuxtRouteMiddleware((_to, _from) => {
+  // return navigateTo('/') to redirect, or abortNavigation() to block
+});
+`
+}
+
+// ── Layout (--with-layout) ──────────────────────────────────────────────────
+if (flags.withLayout) {
+  files["layouts/default.vue"] = `<script setup lang="ts">
+// Registered as "${featureName}-default".
+// Use it on a page: definePageMeta({ layout: '${featureName}-default' })
+</script>
+
+<template>
+  <div class="${featureName}-layout">
+    <slot />
+  </div>
+</template>
 `
 }
 
@@ -225,6 +261,8 @@ onMounted(() => fetchItems());
 const dirs = ["components", "composables", "types", "pages"]
 if (flags.withStore) dirs.push("stores")
 if (flags.withI18n) dirs.push("locales")
+if (flags.withMiddleware) dirs.push("middleware")
+if (flags.withLayout) dirs.push("layouts")
 
 try {
   for (const dir of dirs) {
@@ -260,6 +298,8 @@ try {
   if (flags.withStore) console.info(`  use${C}Store()    store`)
   if (flags.withComponent) console.info(`  <f-${featureName}-empty />  component`)
   if (flags.withI18n) console.info(`  t('${featureName}.*')       i18n keys`)
+  if (flags.withMiddleware) console.info(`  middleware: '${featureName}-guard'`)
+  if (flags.withLayout) console.info(`  layout: '${featureName}-default'`)
 
   console.info("\nExplicit import required:")
   console.info(`  import type { ${C} } from '~/features/${featureName}/types'`)

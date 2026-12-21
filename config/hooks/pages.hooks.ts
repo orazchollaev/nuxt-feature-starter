@@ -1,6 +1,7 @@
 import { resolve } from "pathe"
 import { readdirSync, existsSync, statSync } from "node:fs"
 import type { NuxtPage } from "nuxt/schema"
+import { getEnabledFeatures } from "./features.hooks"
 
 const FEATURES_DIR = "./app/features"
 
@@ -13,7 +14,7 @@ function scanFeaturePages(): NuxtPage[] {
   }
 
   try {
-    const features = readdirSync(featuresDir)
+    const features = getEnabledFeatures(featuresDir)
 
     for (const feature of features) {
       const featureDir = resolve(featuresDir, feature)
@@ -67,7 +68,7 @@ export function getFeaturePagesWatchPaths(): string[] {
   }
 
   try {
-    const features = readdirSync(featuresDir)
+    const features = getEnabledFeatures(featuresDir)
 
     for (const feature of features) {
       const featureDir = resolve(featuresDir, feature)

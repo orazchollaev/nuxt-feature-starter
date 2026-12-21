@@ -1,6 +1,7 @@
 import { resolve } from "pathe"
 import { readdirSync, existsSync, statSync } from "node:fs"
 import type { Nuxt } from "nuxt/schema"
+import { getEnabledFeatures } from "./features.hooks"
 
 const FEATURES_DIR = "./app/features"
 
@@ -26,7 +27,7 @@ function scanFeatureLocales(): FeatureLocale[] {
   }
 
   try {
-    const features = readdirSync(featuresDir)
+    const features = getEnabledFeatures(featuresDir)
 
     for (const feature of features) {
       const featureDir = resolve(featuresDir, feature)
@@ -64,7 +65,7 @@ export function getFeatureI18nWatchPaths(): string[] {
   if (!existsSync(featuresDir)) return watchPaths
 
   try {
-    const features = readdirSync(featuresDir)
+    const features = getEnabledFeatures(featuresDir)
 
     for (const feature of features) {
       const featureDir = resolve(featuresDir, feature)
