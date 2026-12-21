@@ -9,6 +9,7 @@ A Nuxt 4 template organized by **feature** instead of file type. Each feature ow
 - [Quick start](#quick-start)
 - [Project structure](#project-structure)
 - [Anatomy of a feature](#anatomy-of-a-feature)
+- [Routing](#routing)
 - [Feature boundaries](#feature-boundaries)
 - [Creating a feature](#creating-a-feature)
 - [Feature manifest](#feature-manifest-featurejson)
@@ -64,19 +65,19 @@ The rule of thumb: code used by **one** feature stays inside it; code used by **
 
 Every feature is a folder in `app/features/<name>/`. All sub-folders are optional — create only what you need.
 
-| Folder / file  | What goes in                          | How it is registered                                                             |
-| -------------- | ------------------------------------- | -------------------------------------------------------------------------------- |
-| `components/`  | Vue components                        | Auto-imported with prefix: `FTodoItem`                                           |
-| `composables/` | `useX()` functions                    | Auto-imported globally                                                           |
-| `stores/`      | Pinia stores                          | Auto-imported globally                                                           |
-| `utils/`       | Plain helper functions                | Auto-imported globally                                                           |
-| `types/`       | TypeScript types                      | **Not** auto-imported — import them explicitly                                   |
-| `pages/`       | Route pages                           | `pages/index.vue` → `/todo`, `pages/[id].vue` → `/todo/:id`                      |
-| `locales/`     | One file per language                 | Namespaced by feature: `t('todo.add')`                                           |
-| `middleware/`  | Route middleware                      | Prefixed by feature: `todo-auth`                                                 |
-| `layouts/`     | Layouts                               | Prefixed by feature: `todo-default`                                              |
-| `index.ts`     | The feature's public API              | The only file other code may import from — see [boundaries](#feature-boundaries) |
-| `feature.json` | Manifest: on/off switch, dependencies | Read by every hook, see [below](#feature-manifest-featurejson)                   |
+| Folder / file  | What goes in                          | How it is registered                                                                  |
+| -------------- | ------------------------------------- | ------------------------------------------------------------------------------------- |
+| `components/`  | Vue components                        | Auto-imported with prefix: `FTodoItem`                                                |
+| `composables/` | `useX()` functions                    | Auto-imported globally                                                                |
+| `stores/`      | Pinia stores                          | Auto-imported globally                                                                |
+| `utils/`       | Plain helper functions                | Auto-imported globally                                                                |
+| `types/`       | TypeScript types                      | **Not** auto-imported — import them explicitly                                        |
+| `pages/`       | Route pages, folders may be nested    | `pages/index.vue` → `/todo`, `pages/[id].vue` → `/todo/:id` — see [routing](#routing) |
+| `locales/`     | One file per language                 | Namespaced by feature: `t('todo.add')`                                                |
+| `middleware/`  | Route middleware                      | Prefixed by feature: `todo-auth`                                                      |
+| `layouts/`     | Layouts                               | Prefixed by feature: `todo-default`                                                   |
+| `index.ts`     | The feature's public API              | The only file other code may import from — see [boundaries](#feature-boundaries)      |
+| `feature.json` | Manifest: on/off switch, dependencies | Read by every hook, see [below](#feature-manifest-featurejson)                        |
 
 Components are prefixed with `F` + the feature name, so names never collide between features:
 
@@ -85,6 +86,39 @@ features/todo/components/Item.vue      →  <FTodoItem />
 features/blog/components/Card.vue      →  <FBlogCard />
 features/blog/components/ui/Tag.vue    →  <FBlogUiTag />
 ```
+
+---
+
+## Routing
+
+Pages inside `features/<name>/pages/` are mounted under `/<name>`, following Nuxt's file-based conventions — including nested folders:
+
+| File in `pages/`     | Route (feature `shop`) |
+| -------------------- | ---------------------- |
+| `index.vue`          | `/shop`                |
+| `products/index.vue` | `/shop/products`       |
+| `products/[id].vue`  | `/shop/products/:id`   |
+| `docs/[...slug].vue` | `/shop/docs/*`         |
+| `[[page]].vue`       | `/shop/:page?`         |
+| `a/b/deep.vue`       | `/shop/a/b/deep`       |
+
+**Nested routes.** A page next to a folder of the same name becomes a layout route; its children render inside its `<NuxtPage />`:
+
+```
+pages/settings.vue          → /shop/settings           (contains <NuxtPage />)
+pages/settings/index.vue    → /shop/settings           (child)
+pages/settings/profile.vue  → /shop/settings/profile   (child)
+```
+
+**Routes at the site root.** Some features own top-level URLs — `/login`, `/pricing`. Set `routePrefix` in the manifest:
+
+```json
+{ "name": "auth", "routePrefix": "/" }
+```
+
+`pages/login.vue` of that feature is then served at `/login`. Create one with `pnpm create:feature auth --root`.
+
+**Conflicts fail loudly.** If two pages end up on the same URL — two root features both having `login.vue`, or a feature claiming `/` that `app/pages/index.vue` already serves — the build stops and names both files (in dev it warns and skips the later one). A single page can still override its own URL with `definePageMeta({ path: "…" })`.
 
 ---
 
@@ -117,15 +151,16 @@ If a feature genuinely needs something from another one, export it from that fea
 pnpm create:feature <name> [flags]
 ```
 
-| Flag                | Adds                                |
-| ------------------- | ----------------------------------- |
-| `--with-store`      | Pinia store                         |
-| `--with-i18n`       | `locales/en.ts` and `locales/tr.ts` |
-| `--with-middleware` | `middleware/guard.ts`               |
-| `--with-layout`     | `layouts/default.vue`               |
-| `--no-page`         | Skip `pages/index.vue`              |
-| `--no-component`    | Skip `components/Empty.vue`         |
-| `--all`             | Store, i18n, middleware and layout  |
+| Flag                | Adds                                                      |
+| ------------------- | --------------------------------------------------------- |
+| `--with-store`      | Pinia store                                               |
+| `--with-i18n`       | `locales/en.ts` and `locales/tr.ts`                       |
+| `--with-middleware` | `middleware/guard.ts`                                     |
+| `--with-layout`     | `layouts/default.vue`                                     |
+| `--root`            | Mount the pages at the site root, see [routing](#routing) |
+| `--no-page`         | Skip `pages/index.vue`                                    |
+| `--no-component`    | Skip `components/Empty.vue`                               |
+| `--all`             | Store, i18n, middleware and layout                        |
 
 `<name>` may only contain lowercase letters, numbers and hyphens. A `feature.json`, an `index.ts`, a type file and a composable are always generated.
 
@@ -149,6 +184,7 @@ An optional file at the root of a feature that tells the build how to treat it:
 | -------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | `name`         | Must equal the folder name — a mismatch stops the build (catches copy/paste mistakes)                                       |
 | `enabled`      | `false` makes every hook skip the feature: no routes, components, stores, locales, middleware or layouts                    |
+| `routePrefix`  | Where the pages are mounted. Default `"/<name>"`; `"/"` mounts them at the site root                                        |
 | `dependencies` | Other features this one needs. If one is missing or disabled, startup fails with a clear message instead of a runtime error |
 
 **Why it is useful**

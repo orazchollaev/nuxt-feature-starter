@@ -10,6 +10,7 @@ export const MANIFEST_FILE = "feature.json"
  *   {
  *     "name": "todo",          // must match the folder name
  *     "enabled": true,         // false → the feature is ignored by every hook
+ *     "routePrefix": "/blog",  // where its pages are mounted (default "/<name>", "/" = site root)
  *     "dependencies": []       // other features that must be enabled
  *   }
  *
@@ -22,6 +23,7 @@ export interface FeatureManifest {
   name: string
   enabled?: boolean
   dependencies?: string[]
+  routePrefix?: string
 }
 
 function listFeatureDirs(featuresDir: string): string[] {
@@ -48,7 +50,30 @@ function readManifest(featuresDir: string, feature: string): FeatureManifest | n
     )
   }
 
+  const prefix = manifest.routePrefix
+  if (
+    prefix !== undefined &&
+    (typeof prefix !== "string" || (prefix !== "" && !prefix.startsWith("/")))
+  ) {
+    throw new Error(
+      `[features] ${file}: "routePrefix" must be "" or a path starting with "/", got ${JSON.stringify(prefix)}.`
+    )
+  }
+
   return manifest
+}
+
+/**
+ * Where a feature's pages are mounted. Defaults to "/<name>"; "" or "/" mounts
+ * them at the site root (e.g. an `auth` feature serving /login).
+ * Returns "" for the root, otherwise a path without a trailing slash.
+ */
+export function getFeatureRoutePrefix(
+  feature: string,
+  featuresDir: string = resolve(FEATURES_DIR)
+): string {
+  const prefix = readManifest(featuresDir, feature)?.routePrefix ?? `/${feature}`
+  return prefix.replace(/\/+$/, "")
 }
 
 /**

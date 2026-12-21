@@ -1,6 +1,5 @@
 import { defineNuxtModule } from "@nuxt/kit"
 import {
-  featureBasedPagesHook,
   getEnabledFeatures,
   getFeatureComponentsWatchPaths,
   getFeatureI18nWatchPaths,
@@ -13,6 +12,7 @@ import {
   setupFeatureImports,
   setupFeatureLayouts,
   setupFeatureMiddleware,
+  setupFeaturePages,
 } from "./hooks"
 
 /**
@@ -35,7 +35,7 @@ export default defineNuxtModule({
     setupFeatureMiddleware(nuxt)
     setupFeatureLayouts(nuxt)
 
-    nuxt.hook("pages:extend", featureBasedPagesHook)
+    setupFeaturePages(nuxt)
 
     nuxt.options.watch.push(
       ...getFeaturePagesWatchPaths(),

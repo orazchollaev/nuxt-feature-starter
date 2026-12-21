@@ -17,6 +17,7 @@ const flags = {
   withI18n: args.includes("--with-i18n"),
   withMiddleware: args.includes("--with-middleware"),
   withLayout: args.includes("--with-layout"),
+  root: args.includes("--root"),
   withPage: !args.includes("--no-page"),
   withComponent: !args.includes("--no-component"),
   all: args.includes("--all"),
@@ -38,6 +39,7 @@ if (!featureName) {
   console.error("  --with-i18n       Include locale files (tr / en)")
   console.error("  --with-middleware Include route middleware")
   console.error("  --with-layout     Include a feature layout")
+  console.error("  --root            Mount pages at the site root (/login) instead of /<name>")
   console.error("  --no-page         Skip pages/index.vue")
   console.error("  --no-component    Skip components/Empty.vue")
   console.error("  --all             Enable all optional flags")
@@ -72,8 +74,9 @@ const C = capitalize(featureName) // e.g. "TodoItem"
 const files = {}
 
 // ── Manifest (always) ───────────────────────────────────────────────────────
-files["feature.json"] =
-  `${JSON.stringify({ name: featureName, enabled: true, dependencies: [] }, null, 2)}\n`
+const manifest = { name: featureName, enabled: true, dependencies: [] }
+if (flags.root) manifest.routePrefix = "/"
+files["feature.json"] = `${JSON.stringify(manifest, null, 2)}\n`
 
 // ── Public API (always) ─────────────────────────────────────────────────────
 files["index.ts"] = `// Public API of the "${featureName}" feature.
@@ -220,6 +223,9 @@ export default {
 }
 
 // ── Page (--no-page to skip) ─────────────────────────────────────────────────
+// A root feature must not take "/" from app/pages/index.vue, so its first page is named after it.
+const pageFile = flags.root ? `pages/${featureName}.vue` : "pages/index.vue"
+
 if (flags.withPage) {
   const storeImport = flags.withStore
     ? `\n// Pinia store, auto-imported: const store = use${C}Store();`
@@ -229,7 +235,7 @@ if (flags.withPage) {
 
   const titleLine = flags.withI18n ? `t('${featureName}.name')` : `'${C}'`
 
-  files["pages/index.vue"] = `<script setup lang="ts">
+  files[pageFile] = `<script setup lang="ts">
 const { items, loading, error, fetchItems } = use${C}();${storeImport}${i18nSetup}
 
 onMounted(() => fetchItems());
@@ -297,7 +303,7 @@ try {
 
   console.info("\nRoutes:")
   if (flags.withPage) {
-    console.info(`  /${featureName}  →  pages/index.vue`)
+    console.info(`  /${featureName}  →  ${pageFile}`)
   } else {
     console.info("  (no pages created)")
   }
