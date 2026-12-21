@@ -16,11 +16,18 @@ const toggleColorMode = () => {
 <template>
   <header class="header">
     <div class="inner">
-      <NuxtLink to="https://github.com/orazchollaev" target="_blank" class="brand">
-        Nuxt Feature Starter
-      </NuxtLink>
+      <NuxtLink to="/" class="brand">Nuxt Feature Starter</NuxtLink>
 
       <div class="controls">
+        <a
+          class="btn"
+          href="https://github.com/orazchollaev/nuxt-feature-starter"
+          target="_blank"
+          rel="noopener"
+          title="GitHub"
+        >
+          <Icon name="ph:github-logo" size="16" />
+        </a>
         <button
           class="btn"
           :title="colorMode.value === 'dark' ? 'Light mode' : 'Dark mode'"
@@ -72,6 +79,11 @@ const toggleColorMode = () => {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 8px;
+}
+
+a.btn {
+  color: var(--text);
+  text-decoration: none;
 }
 
 .btn:hover {

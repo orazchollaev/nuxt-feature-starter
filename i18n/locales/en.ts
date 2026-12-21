@@ -39,6 +39,19 @@ export default defineI18nLocale(() => ({
       },
     },
 
+    examples: {
+      title: "Examples",
+      desc: "Two more features to read and copy from.",
+      notes: {
+        title: "Notes",
+        desc: "Nested and dynamic routes, a persisted store, utils. Depends on auth.",
+      },
+      auth: {
+        title: "Auth",
+        desc: "Routes at the site root, route middleware and its own layout.",
+      },
+    },
+
     quickStart: {
       title: "Quick Start",
       hint: "Creates a feature with components, stores, pages and routes.",

@@ -9,6 +9,7 @@ A Nuxt 4 template organized by **feature** instead of file type. Each feature ow
 - [Quick start](#quick-start)
 - [Project structure](#project-structure)
 - [Anatomy of a feature](#anatomy-of-a-feature)
+- [Example features](#example-features)
 - [Routing](#routing)
 - [Feature boundaries](#feature-boundaries)
 - [Creating a feature](#creating-a-feature)
@@ -86,6 +87,22 @@ features/todo/components/Item.vue      →  <FTodoItem />
 features/blog/components/Card.vue      →  <FBlogCard />
 features/blog/components/ui/Tag.vue    →  <FBlogUiTag />
 ```
+
+---
+
+## Example features
+
+Three small features ship with the template. Each shows a different part of the architecture — read them, copy what you need, delete the rest.
+
+| Feature | Shows                                                                                                                                            | Look at                                                   |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------- |
+| `todo`  | The basics: components with prefix, a store, i18n, an `index.ts`                                                                                 | `components/`, `stores/`, `locales/`                      |
+| `auth`  | **Routes at the site root** (`/login`, `/account`), **route middleware** (`auth-guard`, `auth-guest`), **its own layout** (`auth-centered`)      | `feature.json` (`routePrefix`), `middleware/`, `layouts/` |
+| `notes` | **Nested and dynamic routes** (`/notes`, `/notes/new`, `/notes/:id`), **utils**, a store persisted in `localStorage`, a **dependency** on `auth` | `pages/`, `utils/`, `feature.json` (`dependencies`)       |
+
+`auth` is a demo: any name signs you in and is kept in a cookie. Replace the cookie in `auth/stores/auth.store.ts` with a real session from your backend — the guards, pages and the rest of the app need no change. `notes` reads `auth`'s `User` type through `~/features/auth`, the way [boundaries](#feature-boundaries) require, and protects its pages with `definePageMeta({ middleware: "auth-guard" })`.
+
+Remove an example by deleting its folder. `notes` needs `auth`; deleting `auth` alone stops the build with a clear message until you also delete `notes` or drop its dependency.
 
 ---
 

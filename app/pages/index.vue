@@ -11,6 +11,11 @@ const features = [
   { icon: "ph:translate", key: "i18n" },
 ]
 
+const examples = [
+  { to: "/notes", icon: "ph:note-pencil", key: "notes" },
+  { to: "/login", icon: "ph:user-circle", key: "auth" },
+]
+
 watchEffect(() => {
   useSeoMeta({
     title: t("home.hero.title"),
@@ -53,6 +58,20 @@ watchEffect(() => {
 ├── middleware/   → "blog-auth"
 ├── layouts/      → "blog-default"
 └── feature.json  → enable, disable, dependencies</code></pre>
+    </section>
+
+    <section>
+      <h2>{{ $t("home.examples.title") }}</h2>
+      <p class="muted">{{ $t("home.examples.desc") }}</p>
+      <div class="examples">
+        <NuxtLink v-for="ex in examples" :key="ex.key" :to="ex.to" class="example">
+          <Icon :name="ex.icon" size="20" class="icon" />
+          <div>
+            <strong>{{ $t(`home.examples.${ex.key}.title`) }}</strong>
+            <span>{{ $t(`home.examples.${ex.key}.desc`) }}</span>
+          </div>
+        </NuxtLink>
+      </div>
     </section>
 
     <section>
@@ -128,6 +147,44 @@ h2 {
 }
 
 .features span {
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+
+.examples {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 0.75rem;
+}
+
+.example {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  padding: 0.875rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.example:hover {
+  border-color: var(--accent);
+}
+
+.example .icon {
+  margin-top: 3px;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.example strong,
+.example span {
+  display: block;
+}
+
+.example span {
   font-size: 0.875rem;
   color: var(--text-muted);
 }
