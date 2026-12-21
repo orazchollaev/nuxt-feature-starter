@@ -1,28 +1,4 @@
-import {
-  featureBasedPagesHook,
-  getFeaturePagesWatchPaths,
-  getFeatureComponentsWatchPaths,
-  getFeatureImportsWatchPaths,
-  setupFeatureComponents,
-  setupFeatureImports,
-  setupFeatureI18n,
-  getFeatureI18nWatchPaths,
-  setupFeatureMiddleware,
-  getFeatureMiddlewareWatchPaths,
-  setupFeatureLayouts,
-  getFeatureLayoutsWatchPaths,
-  getEnabledFeatures,
-} from "./config/hooks/index"
-import { getOptionalModules } from "./config/modules"
-
-// Fail fast on a broken feature.json before any hook scans the features.
-getEnabledFeatures()
-
-const optional = getOptionalModules()
-
 export default defineNuxtConfig({
-  ...optional.config,
-
   compatibilityDate: "2025-07-15",
   devtools: { enabled: true },
 
@@ -32,25 +8,9 @@ export default defineNuxtConfig({
   },
 
   modules: [
-    function featureI18nModule(_options, nuxt) {
-      setupFeatureI18n(nuxt)
-    },
-
-    function featureComponentsModule(_options, nuxt) {
-      setupFeatureComponents(nuxt)
-    },
-
-    function featureImportsModule(_options, nuxt) {
-      setupFeatureImports(nuxt)
-    },
-
-    function featureMiddlewareModule(_options, nuxt) {
-      setupFeatureMiddleware(nuxt)
-    },
-
-    function featureLayoutsModule(_options, nuxt) {
-      setupFeatureLayouts(nuxt)
-    },
+    // Feature auto-registration (pages, components, stores, locales, …).
+    // Keep it before @nuxtjs/i18n. See config/feature-system.ts.
+    "./config/feature-system",
 
     "@nuxtjs/i18n",
     "@nuxt/eslint",
@@ -59,8 +19,8 @@ export default defineNuxtConfig({
     "@pinia/nuxt",
     "@vercel/analytics",
 
-    // Opt-in via config/modules.ts
-    ...optional.modules,
+    // Opt-in SEO and PWA. Flip the flags in config/modules.ts.
+    "./config/modules",
   ],
 
   icon: {
@@ -92,19 +52,6 @@ export default defineNuxtConfig({
   },
 
   css: ["~/assets/index.css"],
-
-  watch: [
-    ...getFeaturePagesWatchPaths(),
-    ...getFeatureComponentsWatchPaths(),
-    ...getFeatureImportsWatchPaths(),
-    ...getFeatureI18nWatchPaths(),
-    ...getFeatureMiddlewareWatchPaths(),
-    ...getFeatureLayoutsWatchPaths(),
-  ],
-
-  hooks: {
-    "pages:extend": featureBasedPagesHook,
-  },
 
   colorMode: {
     classSuffix: "",

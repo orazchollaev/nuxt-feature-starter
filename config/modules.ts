@@ -1,3 +1,5 @@
+import { defineNuxtModule } from "@nuxt/kit"
+
 /**
  * Optional building blocks. Everything here is OFF by default — flip a flag to
  * `true` and restart the dev server. Unused? Leave it off, or remove the
@@ -40,39 +42,42 @@ const pwa = {
 }
 
 /**
- * Returns the modules and config of every enabled option. Config is returned
- * untyped on purpose: keys such as `site` or `pwa` only exist in Nuxt's types
- * while their module is installed.
+ * Installs the enabled options above. Modules are requested through Nuxt's
+ * `moduleDependencies` (not `installModule`) because @nuxtjs/seo pulls in its
+ * own sub-modules that way. Config is written to `nuxt.options` untyped on
+ * purpose: keys such as `site` or `pwa` only exist in Nuxt's types while their
+ * module is installed.
  */
-export function getOptionalModules(): { modules: string[]; config: Record<string, unknown> } {
-  const modules: string[] = []
-  const config: Record<string, unknown> = {}
+export default defineNuxtModule({
+  meta: { name: "optional-modules" },
 
-  if (seo.enabled) {
-    modules.push("@nuxtjs/seo")
-    config.site = seo.site
-    // OG images need a renderer: `npx nuxt-og-image enable takumi`, then remove this line.
-    config.ogImage = { enabled: false }
-  }
+  moduleDependencies(nuxt) {
+    const options = nuxt.options as unknown as Record<string, unknown>
+    const dependencies: Record<string, object> = {}
 
-  if (pwa.enabled) {
-    modules.push("@vite-pwa/nuxt")
-    config.pwa = {
-      registerType: "autoUpdate",
-      manifest: pwa.manifest,
-      generateSW: { navigateFallback: "/" },
-      client: { installPrompt: true },
-      devOptions: { enabled: false },
+    if (seo.enabled) {
+      options.site = seo.site
+      // OG images need a renderer: `npx nuxt-og-image enable takumi`, then remove this line.
+      options.ogImage = { enabled: false }
+      dependencies["@nuxtjs/seo"] = {}
     }
-    // The module only injects the manifest link via <NuxtPwaManifest />, a component that
-    // exists only while PWA is on — so it is added here instead of in app.vue.
-    config.app = {
-      head: {
-        link: [{ rel: "manifest", href: "/manifest.webmanifest" }],
-        meta: [{ name: "theme-color", content: pwa.manifest.theme_color }],
-      },
-    }
-  }
 
-  return { modules, config }
-}
+    if (pwa.enabled) {
+      options.pwa = {
+        registerType: "autoUpdate",
+        manifest: pwa.manifest,
+        generateSW: { navigateFallback: "/" },
+        client: { installPrompt: true },
+        devOptions: { enabled: false },
+      }
+      // The module only injects the manifest link via <NuxtPwaManifest />, a component that
+      // exists only while PWA is on — so it is added here instead of in app.vue.
+      const head = nuxt.options.app.head
+      head.link = [...(head.link ?? []), { rel: "manifest", href: "/manifest.webmanifest" }]
+      head.meta = [...(head.meta ?? []), { name: "theme-color", content: pwa.manifest.theme_color }]
+      dependencies["@vite-pwa/nuxt"] = {}
+    }
+
+    return dependencies
+  },
+})
