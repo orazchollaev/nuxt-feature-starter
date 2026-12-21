@@ -1,4 +1,5 @@
 import withNuxt from "./.nuxt/eslint.config.mjs"
+import oxlint from "eslint-plugin-oxlint"
 
 export default withNuxt({
   rules: {
@@ -54,4 +55,8 @@ export default withNuxt({
       },
     ],
   },
-})
+}).append(
+  // Last on purpose: switches off every ESLint rule that oxlint already runs
+  // (see .oxlintrc.json), so nothing is reported twice.
+  ...oxlint.buildFromOxlintConfigFile("./.oxlintrc.json")
+)
