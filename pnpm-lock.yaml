@@ -35,9 +35,6 @@ importers:
       vue-router:
         specifier: ^5.7.6
         version: 5.7.6(@vue/compiler-sfc@3.5.48)(esbuild@0.28.2)(pinia@4.1.1(@vue/devtools-api@8.2.1)(typescript@6.0.3)(vue@3.5.48(typescript@6.0.3)))(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.48(typescript@6.0.3))
-      vue-shortcut-manager:
-        specifier: ^1.0.8
-        version: 1.0.8(vue@3.5.48(typescript@6.0.3))
     devDependencies:
       '@commitlint/cli':
         specifier: ^21.3.0
@@ -4502,11 +4499,6 @@ packages:
         optional: true
       vite:
         optional: true
-
-  vue-shortcut-manager@1.0.8:
-    resolution: {integrity: sha512-E+ClF+FqTjd9S9pOWMmGlEGVAYCsUcmQJdNOKmLnNoXwi1h1URAD42KPiKGZ2d0SFOcoMkkdW1FcCPvEw/GOOQ==}
-    peerDependencies:
-      vue: ^3.0.0
 
   vue-tsc@3.4.3:
     resolution: {integrity: sha512-R7/65dXGOWkfE66xu4QX64KI24GtfNKUvtd718vWNVIMuSl9pqXdbHhBWahsqxEx2TKVOhPxApvme3pVMJqStQ==}
@@ -9505,10 +9497,6 @@ snapshots:
       - rollup
       - unloader
       - webpack
-
-  vue-shortcut-manager@1.0.8(vue@3.5.48(typescript@6.0.3)):
-    dependencies:
-      vue: 3.5.48(typescript@6.0.3)
 
   vue-tsc@3.4.3(typescript@6.0.3):
     dependencies:

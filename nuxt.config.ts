@@ -80,13 +80,6 @@ export default defineNuxtConfig({
     "pages:extend": featureBasedPagesHook,
   },
 
-  vite: {
-    optimizeDeps: {
-      include: ["vue-shortcut-manager"],
-      noDiscovery: true,
-    },
-  },
-
   colorMode: {
     classSuffix: "",
     preference: "dark",
