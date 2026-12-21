@@ -6,29 +6,29 @@
 
 :root,
 .light {
-  --bg: #fafafa;
-  --surface: #ffffff;
-  --border: #e5e7eb;
-  --text: #111827;
-  --text-muted: #6b7280;
-  --accent: #4f46e5;
-  --accent-text: #ffffff;
-  --accent-soft: #eef2ff;
-  --danger: #dc2626;
+  --bg: #f8f3e6;
+  --surface: #fffcf5;
+  --border: #e6dcc6;
+  --text: #292524;
+  --text-muted: #6b6560;
+  --accent: #c2410c;
+  --accent-text: #fffaf0;
+  --accent-soft: #fbe7d3;
+  --danger: #b91c1c;
   --radius: 10px;
   --font-body: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: ui-monospace, "SF Mono", "Fira Code", Consolas, monospace;
 }
 
 .dark {
-  --bg: #0b0b0f;
-  --surface: #141419;
-  --border: #26262e;
-  --text: #f3f4f6;
-  --text-muted: #9ca3af;
-  --accent: #818cf8;
-  --accent-text: #0b0b0f;
-  --accent-soft: #1c1c2e;
+  --bg: #16120e;
+  --surface: #1f1a15;
+  --border: #342d25;
+  --text: #f5efe3;
+  --text-muted: #a89f91;
+  --accent: #fb923c;
+  --accent-text: #1a1208;
+  --accent-soft: #2b1f14;
   --danger: #f87171;
 }
 

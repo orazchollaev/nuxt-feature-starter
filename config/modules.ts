@@ -28,8 +28,8 @@ const pwa = {
     name: "Nuxt Feature Starter",
     short_name: "Feature Starter",
     description: "Scalable Nuxt architecture with feature-based structure.",
-    theme_color: "#4f46e5",
-    background_color: "#fafafa",
+    theme_color: "#c2410c",
+    background_color: "#f8f3e6",
     display: "standalone",
     icons: [
       { src: "pwa-192x192.png", sizes: "192x192", type: "image/png" },
