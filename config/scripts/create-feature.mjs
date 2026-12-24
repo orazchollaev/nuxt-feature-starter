@@ -11,7 +11,8 @@ const __dirname = path.dirname(__filename)
 // ---------------------------------------------------------------------------
 
 const args = process.argv.slice(2)
-const featureName = args.find((a) => !a.startsWith("--"))
+const wantsHelp = args.includes("--help") || args.includes("-h")
+const featureName = args.find((a) => !a.startsWith("-"))
 
 const flags = {
   withStore: args.includes("--with-store"),
@@ -32,18 +33,28 @@ if (flags.all) {
   flags.withLayout = true
 }
 
+const usage = [
+  "Usage: pnpm create:feature <featureName> [flags]\n",
+  "Flags:",
+  "  --with-store      Include Pinia store",
+  "  --with-i18n       Include locale files (en / fr)",
+  "  --with-middleware Include route middleware",
+  "  --with-layout     Include a feature layout",
+  "  --root            Mount pages at the site root (/login) instead of /<name>",
+  "  --no-page         Skip pages/index.vue",
+  "  --no-component    Skip components/Empty.vue",
+  "  --all             Enable all optional flags",
+  "  -h, --help        Show this help",
+]
+
+if (wantsHelp) {
+  usage.forEach((line) => console.info(line))
+  process.exit(0)
+}
+
 if (!featureName) {
   console.error("Feature name not specified!")
-  console.error("Usage: pnpm create:feature <featureName> [flags]\n")
-  console.error("Flags:")
-  console.error("  --with-store      Include Pinia store")
-  console.error("  --with-i18n       Include locale files (en / fr)")
-  console.error("  --with-middleware Include route middleware")
-  console.error("  --with-layout     Include a feature layout")
-  console.error("  --root            Mount pages at the site root (/login) instead of /<name>")
-  console.error("  --no-page         Skip pages/index.vue")
-  console.error("  --no-component    Skip components/Empty.vue")
-  console.error("  --all             Enable all optional flags")
+  usage.forEach((line) => console.error(line))
   process.exit(1)
 }
 

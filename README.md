@@ -182,6 +182,8 @@ pnpm create:feature <name> [flags]
 | `--no-component`    | Skip `components/Empty.vue`                               |
 | `--all`             | Store, i18n, middleware and layout                        |
 
+Run `pnpm create:feature --help` to print these flags.
+
 `<name>` must start with a letter and may only contain lowercase letters, numbers and hyphens. A `feature.json`, an `index.ts`, a type file and a composable are always generated.
 
 Removing a feature is just deleting its folder — or set `"enabled": false` in its manifest to keep the code but ignore it.
