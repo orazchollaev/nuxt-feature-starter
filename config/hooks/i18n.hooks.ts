@@ -15,7 +15,7 @@ interface FeatureLocale {
 /**
  * Scans all feature locale directories and returns locale metadata.
  * Locale files inside features/[name]/locales/ will be namespaced as:
- *   features/todo/locales/tr.ts  → t('todo.*')
+ *   features/todo/locales/fr.ts  → t('todo.*')
  *   features/blog/locales/en.ts  → t('blog.*')
  */
 function scanFeatureLocales(): FeatureLocale[] {
@@ -89,11 +89,11 @@ export function getFeatureI18nWatchPaths(): string[] {
  * Registers feature-based i18n locales into @nuxtjs/i18n.
  *
  * Each feature locale file must export a namespaced object:
- *   // features/todo/locales/tr.ts
+ *   // features/todo/locales/fr.ts
  *   export default {
  *     todo: {
- *       name: 'Görevler',   // → t('todo.name')
- *       addItem: 'Ekle',    // → t('todo.addItem')
+ *       name: 'Tâches',     // → t('todo.name')
+ *       addItem: 'Ajouter', // → t('todo.addItem')
  *     }
  *   }
  *
@@ -127,7 +127,8 @@ export function setupFeatureI18n(nuxt: Nuxt): void {
     )
 
     for (const [featureName, locales] of Object.entries(byFeature)) {
-      const { localesDir } = locales[0]
+      const localesDir = locales[0]?.localesDir
+      if (!localesDir) continue
 
       const seen = new Set<string>()
       const localeEntries: { code: string; file: string }[] = []

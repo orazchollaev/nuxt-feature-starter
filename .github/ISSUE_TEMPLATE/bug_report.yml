@@ -1,0 +1,27 @@
+name: Bug report
+description: Something does not work as described
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Include the error message, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Run `pnpm create:feature blog --all`
+        2. Open `/blog`
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: OS, Node.js and pnpm versions
+      placeholder: Windows 11, Node 26.1, pnpm 12.0
+    validations:
+      required: true

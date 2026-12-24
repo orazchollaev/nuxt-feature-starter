@@ -18,6 +18,7 @@
     "create:feature": "node config/scripts/create-feature.mjs",
     "lint": "oxlint && eslint .",
     "lint:fix": "oxlint --fix && eslint . --fix",
+    "typecheck": "nuxt typecheck",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "prepare": "husky"
@@ -49,6 +50,7 @@
     "husky": "^9.1.7",
     "lint-staged": "^17.7.0",
     "oxlint": "^1.98.0",
+    "pathe": "^2.0.3",
     "prettier": "^3.10.3",
     "typescript": "^6.0.3",
     "vue-tsc": "^3.4.3"

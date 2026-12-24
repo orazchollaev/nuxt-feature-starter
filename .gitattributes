@@ -1,5 +1,1 @@
-*.vue text eol=lf
-*.ts text eol=lf
-*.js text eol=lf
-*.json text eol=lf
-*.css text eol=lf
+* text=auto eol=lf
