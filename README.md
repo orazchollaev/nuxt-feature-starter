@@ -2,6 +2,8 @@
 
 A Nuxt 4 template organized by **feature** instead of file type. Each feature owns its components, composables, stores, pages, types, translations, middleware and layouts — so a large project stays easy to navigate, and a feature can be added, switched off or deleted as one unit.
 
+[![CI](https://github.com/orazchollaev/nuxt-feature-starter/actions/workflows/ci.yml/badge.svg)](https://github.com/orazchollaev/nuxt-feature-starter/actions/workflows/ci.yml)
+
 → **[Live Demo](https://nuxt-feature-starter.vercel.app)**
 
 ## Contents
@@ -20,6 +22,7 @@ A Nuxt 4 template organized by **feature** instead of file type. Each feature ow
 - [Theming](#theming)
 - [Code quality](#code-quality)
 - [Scripts](#scripts)
+- [Contributing](#contributing)
 
 ---
 
@@ -171,7 +174,7 @@ pnpm create:feature <name> [flags]
 | Flag                | Adds                                                      |
 | ------------------- | --------------------------------------------------------- |
 | `--with-store`      | Pinia store                                               |
-| `--with-i18n`       | `locales/en.ts` and `locales/tr.ts`                       |
+| `--with-i18n`       | `locales/en.ts` and `locales/fr.ts`                       |
 | `--with-middleware` | `middleware/guard.ts`                                     |
 | `--with-layout`     | `layouts/default.vue`                                     |
 | `--root`            | Mount the pages at the site root, see [routing](#routing) |
@@ -179,7 +182,7 @@ pnpm create:feature <name> [flags]
 | `--no-component`    | Skip `components/Empty.vue`                               |
 | `--all`             | Store, i18n, middleware and layout                        |
 
-`<name>` may only contain lowercase letters, numbers and hyphens. A `feature.json`, an `index.ts`, a type file and a composable are always generated.
+`<name>` must start with a letter and may only contain lowercase letters, numbers and hyphens. A `feature.json`, an `index.ts`, a type file and a composable are always generated.
 
 Removing a feature is just deleting its folder — or set `"enabled": false` in its manifest to keep the code but ignore it.
 
@@ -302,6 +305,13 @@ All colors, the radius and the fonts are CSS variables in [`app/assets/index.css
 | `pnpm create:feature <name>`   | Scaffold a feature           |
 | `pnpm lint` / `lint:fix`       | oxlint + ESLint              |
 | `pnpm format` / `format:check` | Prettier                     |
+| `pnpm typecheck`               | Type check with vue-tsc      |
+
+---
+
+## Contributing
+
+Bug reports, ideas and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ---
 

@@ -1,6 +1,7 @@
 import fs from "fs"
 import path from "path"
 import { fileURLToPath } from "url"
+import * as prettier from "prettier"
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
@@ -33,10 +34,10 @@ if (flags.all) {
 
 if (!featureName) {
   console.error("Feature name not specified!")
-  console.error("Usage: npm run create:feature <featureName> [flags]\n")
+  console.error("Usage: pnpm create:feature <featureName> [flags]\n")
   console.error("Flags:")
   console.error("  --with-store      Include Pinia store")
-  console.error("  --with-i18n       Include locale files (tr / en)")
+  console.error("  --with-i18n       Include locale files (en / fr)")
   console.error("  --with-middleware Include route middleware")
   console.error("  --with-layout     Include a feature layout")
   console.error("  --root            Mount pages at the site root (/login) instead of /<name>")
@@ -46,8 +47,10 @@ if (!featureName) {
   process.exit(1)
 }
 
-if (!/^[a-z0-9-]+$/.test(featureName)) {
-  console.error("Feature name can only contain lowercase letters, numbers and hyphens (-)!")
+if (!/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(featureName)) {
+  console.error(
+    "Feature name must start with a letter and can only contain lowercase letters, numbers and single hyphens (-)!"
+  )
   process.exit(1)
 }
 
@@ -205,9 +208,9 @@ if (flags.withComponent) {
 
 // ── i18n locale files (--with-i18n) ─────────────────────────────────────────
 if (flags.withI18n) {
-  files["locales/tr.ts"] = `// Auto-namespaced as t('${featureName}.*') by feature-i18n hook
+  files["locales/fr.ts"] = `// Auto-namespaced as t('${featureName}.*') by feature-i18n hook
 export default {
-  ${featureName}: {
+  '${featureName}': {
     name: '${C}',
   },
 };
@@ -215,7 +218,7 @@ export default {
 
   files["locales/en.ts"] = `// Auto-namespaced as t('${featureName}.*') by feature-i18n hook
 export default {
-  ${featureName}: {
+  '${featureName}': {
     name: '${C}',
   },
 };
@@ -287,7 +290,9 @@ try {
   for (const [filePath, content] of Object.entries(files)) {
     const fullPath = path.join(featurePath, filePath)
     fs.mkdirSync(path.dirname(fullPath), { recursive: true })
-    fs.writeFileSync(fullPath, content)
+    // Format with the project's own Prettier config, so a new feature passes `pnpm format:check`
+    const options = await prettier.resolveConfig(fullPath)
+    fs.writeFileSync(fullPath, await prettier.format(content, { ...options, filepath: fullPath }))
   }
 
   // ---------------------------------------------------------------------------
